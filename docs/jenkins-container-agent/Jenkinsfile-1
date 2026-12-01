@@ -1,0 +1,36 @@
+
+pipeline {
+    agent {
+        label 'jenkins-agent-ssh'
+    }
+
+    stages {
+        stage('Verify Docker') {
+            steps {
+                sh 'docker version'
+                sh 'docker info'
+            }
+        }
+
+        stage('Verify Python') {
+            steps {
+                sh 'python --version'
+                sh 'pip --version'
+                sh 'python -c "print(2 + 3)"'
+            }
+        }
+
+        stage('Maven Build') {
+            agent {
+                docker {
+                    image 'maven:3.9-eclipse-temurin-21'
+                    label 'jenkins-agent-ssh'
+                }
+            }
+
+            steps {
+                sh 'mvn --version'
+            }
+        }
+    }
+}
