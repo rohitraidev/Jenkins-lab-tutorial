@@ -1,0 +1,45 @@
+pipeline {
+    agent {
+        label 'jenkins-agent-ssh'
+    }
+
+    stages {
+        stage('Verify Docker') {
+            steps {
+                sh 'docker version'
+                sh 'docker info'
+            }
+        }
+    
+        stage('Python Build') {
+            steps {
+                script {
+                    docker.image('python:3.12-slim').inside {
+                        sh '''
+                            echo "Python Build"
+                            python --version
+                            pip --version
+                            python -c "print('Python build environment is ready')"
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Maven Build') {
+            steps {
+                script {
+                    docker.image('maven:3.9-eclipse-temurin-21').inside {
+                        sh '''
+                            echo "Maven Build"
+                            java -version
+                            mvn -version
+                            echo "Maven build environment is ready"
+                        '''
+                    }
+                }
+            }
+        }
+    }
+ 
+}
